@@ -29,10 +29,26 @@ function Addon:OptionsTable()
                     profile.tooltip = value
                 end,
             },
+            countGold = {
+                type = "toggle",
+                name = L.OPTION_GOLD,
+                desc = L.OPTION_GOLD_DESC,
+                width = "full",
+                order = 2,
+                get = function()
+                    return profile.countGold
+                end,
+                ---@param _ table AceConfig's info
+                ---@param value boolean
+                set = function(_, value)
+                    profile.countGold = value
+                    self:UpdateWindow()
+                end,
+            },
             open = {
                 type = "execute",
                 name = L.OPTION_OPEN,
-                order = 2,
+                order = 3,
                 func = function()
                     self:ShowWindow()
                 end,

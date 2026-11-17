@@ -41,13 +41,15 @@ for key, skill in pairs(Addon.professions) do
     professionNames[skill] = L["PROFESSION_" .. key:upper()]
 end
 
--- The player as the list sees them, read again for each list: skills are ranks by skill line ID.
----@type { level: number, faction: string, classBit: number, skills: table<number, number> }
+-- The player as the list sees them, read again for each list: skills are ranks by skill line ID;
+-- gold is nil when the option leaves it out.
+---@type { level: number, faction: string, classBit: number, skills: table<number, number>, gold: number? }
 local player = { level = 1, faction = "", classBit = 0, skills = {} }
 
 ---@param self Addon
 local function ReadPlayer(self)
     player.level = self:PlayerLevel()
+    player.gold = self.db.profile.countGold and GetMoney() or nil
     player.faction = UnitFactionGroup("player")
     player.classBit = 2 ^ (select(3, UnitClass("player")) - 1)
     wipe(player.skills)
@@ -76,6 +78,14 @@ local function Consider(row, source, tier, level, where)
     if row.source and (row.tier < tier or (row.tier == tier and row.source <= source)) then return false end
     row.source, row.tier, row.level, row.where = source, tier, level, where
     return true
+end
+
+---A price's tier: too expensive above the player's gold, else now; now for no price at all.
+---@param price number?
+---@return number
+local function PriceTier(price)
+    if price and player.gold and price > player.gold then return T.tooExpensive end
+    return T.now
 end
 
 ---Auctionator's last price for an item, through its public API; nil without it, or when it fails.
@@ -108,7 +118,7 @@ local function Evaluate(self, row, bag)
             row.vendor, cheapest = offer.cost, offer.npc
         end
     end
-    if cheapest then Consider(row, S.vendor, T.now, nil, self:NpcName(cheapest)) end
+    if cheapest then Consider(row, S.vendor, PriceTier(row.vendor), nil, self:NpcName(cheapest)) end
     for _, id in ipairs(bag.quests or NONE) do
         local quest = data.quests[id]
         if quest and Serves(quest.side) then
@@ -127,7 +137,7 @@ local function Evaluate(self, row, bag)
     end
     if not bag.bop then
         row.auction = AuctionPrice(row.item)
-        Consider(row, S.auction, T.now)
+        Consider(row, S.auction, PriceTier(row.auction))
     end
     for _, drop in ipairs(bag.drops or NONE) do
         local name = self:NpcName(drop.npc)
@@ -178,8 +188,9 @@ function Addon.BagName(itemID)
     return C_Item.GetItemNameByID(itemID) or ("item:" .. itemID)
 end
 
--- Bags asked of the client for their name, and whether a redraw is on its way. Names that come in
--- together (a whole list's worth) give one redraw, REDRAW_DELAY after the first.
+-- Bags asked of the client for their name, and whether a redraw is on its way. What comes in
+-- together (a whole list's worth of names, gold and the auction house closing) gives one redraw,
+-- REDRAW_DELAY after the first.
 local REDRAW_DELAY = 0.2
 ---@type table<number, true>
 local asked = {}
@@ -198,15 +209,21 @@ local function Redraw()
     Addon:UpdateWindow()
 end
 
+---The list redraws shortly, once for whatever else comes in meanwhile. Also the handler of
+---PLAYER_MONEY and AUCTION_HOUSE_CLOSED.
+function Addon:ScheduleRedraw()
+    if redrawing then return end
+    redrawing = true
+    C_Timer.After(REDRAW_DELAY, Redraw)
+end
+
 ---ITEM_DATA_LOAD_RESULT: a bag asked for has its name now; the list redraws once for all of them.
 ---@param _ string the event
 ---@param itemID number
 function Addon:ItemLoaded(_, itemID)
     if not asked[itemID] then return end
     asked[itemID] = nil
-    if redrawing then return end
-    redrawing = true
-    C_Timer.After(REDRAW_DELAY, Redraw)
+    self:ScheduleRedraw()
 end
 
 ---Works the upgrade list out (the same table every time, refilled) and says so with the updated

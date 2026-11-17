@@ -87,6 +87,7 @@ describe("the window", function()
             "Drop",
             "Now",
             "Hard",
+            "Too expensive",
             "Too hard",
         }, texts)
     end)
@@ -147,6 +148,19 @@ describe("the window", function()
         assert.is_nil(gridRow(c, ITEMS.satchel))
         c:levelUp(21):learn(SKILLS.tailoring, 1)
         assert.are.same({}, c.errors)
+    end)
+
+    it("works the list out again when the player's gold changes or the auction house closes", function()
+        local c = shown(function(c)
+            c.money = 0
+        end, { auction = { [ITEMS.heavy] = 3000 } })
+        assert.are.equal(c.Addon.tiers.tooExpensive, gridRow(c, ITEMS.heavy).tier)
+        c.money = 10000
+        local timers = #c.timers
+        c:fire("PLAYER_MONEY"):fire("AUCTION_HOUSE_CLOSED")
+        assert.are.equal(timers + 1, #c.timers, "one redraw for both")
+        c:advance(0.3)
+        assert.are.equal(c.Addon.tiers.now, gridRow(c, ITEMS.heavy).tier)
     end)
 
     it("says so when nothing is bigger", function()

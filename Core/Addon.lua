@@ -54,10 +54,10 @@ Addon.GROUP_ORDER = { "bags", "reagent", "ammo", "soul" }
 -- Where a bag comes from, numbered by effort: the easiest first.
 Addon.sources = { owned = 1, vendor = 2, quest = 3, craft = 4, auction = 5, drop = 6 }
 Addon.SOURCE_ORDER = { "owned", "vendor", "quest", "craft", "auction", "drop" }
--- How far out of reach a source is: now, a bit hard (an orange quest), too hard (red, or not
--- yet allowed).
-Addon.tiers = { now = 1, hard = 2, tooHard = 3 }
-Addon.TIER_ORDER = { "now", "hard", "tooHard" }
+-- How far out of reach a source is: now, a bit hard (an orange quest), too expensive (a price
+-- above the player's gold), too hard (red, or not yet allowed).
+Addon.tiers = { now = 1, hard = 2, tooExpensive = 3, tooHard = 4 }
+Addon.TIER_ORDER = { "now", "hard", "tooExpensive", "tooHard" }
 -- Which faction a vendor or quest serves; the player's comes from UnitFactionGroup.
 Addon.factions = { alliance = "Alliance", horde = "Horde", both = "both" }
 -- The professions that make bags, by skill line ID.
@@ -75,6 +75,8 @@ Addon.data = { bags = {}, quests = {}, npcs = {} }
 local DEFAULTS = {
     profile = {
         tooltip = true,
+        -- A vendor or auction price above the player's gold makes a source too expensive.
+        countGold = true,
         -- The list window: { point, relativePoint, x, y, width, height }, its filter tree and sort.
         window = nil,
         filter = nil,
@@ -103,6 +105,10 @@ function Addon:OnEnable()
     self:RegisterEvent("PLAYER_LEVEL_UP", "LevelUp")
     self:RegisterEvent("SKILL_LINES_CHANGED", "Changed")
     self:RegisterEvent("ITEM_DATA_LOAD_RESULT", "ItemLoaded")
+    -- Gold changes the reach; a scan happens at the auction house, so its prices are new once it
+    -- closes (Auctionator's API says nothing when a scan ends).
+    self:RegisterEvent("PLAYER_MONEY", "ScheduleRedraw")
+    self:RegisterEvent("AUCTION_HOUSE_CLOSED", "ScheduleRedraw")
 end
 
 ---Bags or skills changed: the list is worked out again when it shows.

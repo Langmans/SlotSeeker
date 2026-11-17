@@ -41,6 +41,7 @@ L.SOURCE_DROP = "Drop"
 -- How far a bag is out of reach (the Reach column): now, a bit hard (an orange quest), too hard.
 L.TIER_NOW = "Now"
 L.TIER_HARD = "Hard"
+L.TIER_TOO_EXPENSIVE = "Too expensive"
 L.TIER_TOO_HARD = "Too hard"
 
 -- The Where column. A quest: its name and level.
@@ -78,4 +79,6 @@ L.HELP_OPTIONS = "open the options"
 L.OPTION_TOOLTIP = "Tooltip line"
 L.OPTION_TOOLTIP_DESC = "Under a bag's tooltip, how many slots it gains over the bag it would replace."
 L.OPTION_OPEN = "Open the list"
+L.OPTION_GOLD = "Count my gold"
+L.OPTION_GOLD_DESC = "A vendor or auction house price above the gold you carry makes a bag \"Too expensive\". Off when your gold is on another character."
 -- stylua: ignore end

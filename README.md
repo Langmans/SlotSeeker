@@ -49,9 +49,13 @@ pickup), drop. A source has a tier:
 |---|---|
 | Now | a vendor or the auction house; a quest up to two levels above you; a craft at your skill |
 | Hard | a quest or creature three or four levels above you; a craft above your skill |
+| Too expensive | a vendor or auction house price above the gold you carry ("Count my gold", on by default) |
 | Too hard | five or more above, or a quest you cannot take yet |
 
-The bands are the quest log's colours. A lower tier wins, then less effort. The list sorts by
+The bands are the quest log's colours. A source without a known price (no Auctionator, or no
+scan of that bag) is not too expensive: there is nothing to compare. The list is worked out again
+when your gold changes (`PLAYER_MONEY`) and when the auction house closes, since that is where a
+scan happens and Auctionator's API says nothing when one ends. A lower tier wins, then less effort. The list sorts by
 tier, then slot group, slots gained, effort and name. Vendors and quests of the other faction,
 and bags of another class, are left out.
 

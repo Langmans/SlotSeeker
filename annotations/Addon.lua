@@ -19,7 +19,7 @@
 ---@field GROUP_ORDER string[] the groups' keys in the list's order
 ---@field sources { owned: number, vendor: number, quest: number, craft: number, auction: number, drop: number } by effort
 ---@field SOURCE_ORDER string[]
----@field tiers { now: number, hard: number, tooHard: number } how far out of reach
+---@field tiers { now: number, hard: number, tooExpensive: number, tooHard: number } how far out of reach
 ---@field TIER_ORDER string[]
 ---@field factions { alliance: string, horde: string, both: string } whom a vendor or quest serves
 ---@field professions { tailoring: number, leatherworking: number, engineering: number } skill line IDs
@@ -43,6 +43,7 @@
 ---The settings, per AceDB profile.
 ---@class AddonProfile
 ---@field tooltip boolean the gain line under bag tooltips
+---@field countGold boolean a price above the player's gold makes a source too expensive
 ---@field window? AddonPlace the list window's place and size
 ---@field filter? LibDataGridGroup the list's filter tree
 ---@field sort? LibDataGridSortKey[] the list's sort

@@ -291,6 +291,11 @@ function NewClient(opts)
     function UnitFactionGroup()
         return client.faction, client.faction
     end
+    -- client.money: the player's copper; plenty unless a test says otherwise.
+    client.money = 10000000
+    function GetMoney()
+        return client.money
+    end
     function GetRealmName()
         return "Doomhowl"
     end

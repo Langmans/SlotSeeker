@@ -235,6 +235,30 @@ describe("the upgrades", function()
         assert.are.equal(c.Addon.NAME, c.auctionCallers[1])
     end)
 
+    it("rank a price above the player's gold as too expensive, the cheaper affordable source first", function()
+        local c = client(function(c)
+            c.money = 300
+        end, { auction = { [ITEMS.satchel] = 400 } })
+        local T, S = c.Addon.tiers, c.Addon.sources
+        local satchel = row(c, ITEMS.satchel)
+        assert.are.equal(T.tooExpensive, satchel.tier)
+        assert.are.equal(S.vendor, satchel.source)
+        c.money = 450
+        satchel = row(c, ITEMS.satchel)
+        assert.are.equal(T.now, satchel.tier)
+        assert.are.equal(S.auction, satchel.source)
+        assert.are.equal(T.now, row(c, ITEMS.knapsack).tier, "no price known: nothing to compare")
+        assert.is_true(T.hard < T.tooExpensive and T.tooExpensive < T.tooHard)
+    end)
+
+    it("leave the player's gold out when the option is off", function()
+        local c = client(function(c)
+            c.money = 0
+        end)
+        c.Addon.db.profile.countGold = false
+        assert.are.equal(c.Addon.tiers.now, row(c, ITEMS.satchel).tier)
+    end)
+
     it("live without Auctionator, or with one whose API fails", function()
         local c = client()
         assert.is_nil(row(c, ITEMS.knapsack).auction)
