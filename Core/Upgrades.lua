@@ -178,6 +178,37 @@ function Addon.BagName(itemID)
     return C_Item.GetItemNameByID(itemID) or ("item:" .. itemID)
 end
 
+-- Bags asked of the client for their name, and whether a redraw is on its way. Names that come in
+-- together (a whole list's worth) give one redraw, REDRAW_DELAY after the first.
+local REDRAW_DELAY = 0.2
+---@type table<number, true>
+local asked = {}
+local redrawing = false
+
+---Asks the client to load a bag it has no name for yet; ITEM_DATA_LOAD_RESULT says when it has.
+---@param itemID number
+local function AskName(itemID)
+    if C_Item.GetItemNameByID(itemID) then return end
+    asked[itemID] = true
+    C_Item.RequestLoadItemDataByID(itemID)
+end
+
+local function Redraw()
+    redrawing = false
+    Addon:UpdateWindow()
+end
+
+---ITEM_DATA_LOAD_RESULT: a bag asked for has its name now; the list redraws once for all of them.
+---@param _ string the event
+---@param itemID number
+function Addon:ItemLoaded(_, itemID)
+    if not asked[itemID] then return end
+    asked[itemID] = nil
+    if redrawing then return end
+    redrawing = true
+    C_Timer.After(REDRAW_DELAY, Redraw)
+end
+
 ---Works the upgrade list out (the same table every time, refilled) and says so with the updated
 ---message.
 ---@return AddonRow[]
@@ -190,6 +221,7 @@ function Addon:Upgrades()
         if gain and gain > 0 and classOk then
             local row = pool[itemID] or { item = itemID }
             pool[itemID] = row
+            AskName(itemID)
             row.slots, row.gain, row.group, row.name = bag.slots, gain, group, Addon.BagName(itemID)
             if Evaluate(self, row, bag) then rows[#rows + 1] = row end
         end

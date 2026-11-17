@@ -132,6 +132,7 @@
 ---@field empty FontString
 ---@field close Button
 ---@field grip Button
+---@field title FontString
 
 ---What TooltipDataProcessor hands an item post-call.
 ---@class AddonTooltipData

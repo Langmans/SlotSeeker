@@ -6,6 +6,7 @@
     <Script file="Upgrades.lua"/>
     <Script file="Tooltip.lua"/>
     <Script file="Route.lua"/>
+    <Script file="Skin.lua"/>
     <Script file="Window.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Options.lua"/>

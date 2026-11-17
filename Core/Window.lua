@@ -42,6 +42,59 @@ local function MoneyText(key)
     end
 end
 
+---A bag's name in its quality's colour.
+---@param row AddonRow
+---@return string
+local function BagText(row)
+    ---@type { hex: string }
+    local color = ITEM_QUALITY_COLORS[C_Item.GetItemQualityByID(row.item) or 1]
+    return color.hex .. Addon.BagName(row.item) .. "|r"
+end
+
+---The mouse over a row: the bag's own item tooltip, with the gain line under it.
+---@param line LibDataGridGridLine
+local function ShowBagTooltip(line)
+    local row = line.row --[[@as AddonRow?]]
+    if not row then return end
+    GameTooltip:SetOwner(line, "ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(row.item)
+    GameTooltip:Show()
+end
+
+local function HideBagTooltip()
+    GameTooltip:Hide()
+end
+
+-- The bag cell: its icon and coloured name. Made once per grid line, which it also gives the
+-- bag's tooltip on hover; the cell takes no mouse, so a click still goes to the row.
+local BagCell = {
+    ---@param _ LibDataGridRenderer
+    ---@param line LibDataGridGridLine
+    ---@return Frame
+    Create = function(_, line)
+        local cell = CreateFrame("Frame", nil, line)
+        cell:SetHeight(16)
+        cell.icon = cell:CreateTexture(nil, "ARTWORK")
+        cell.icon:SetSize(14, 14)
+        cell.icon:SetPoint("LEFT", 2, 0)
+        cell.text = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        cell.text:SetPoint("LEFT", cell.icon, "RIGHT", 4, 0)
+        cell.text:SetPoint("RIGHT", -2, 0)
+        cell.text:SetJustifyH("LEFT")
+        cell.text:SetWordWrap(false)
+        line:HookScript("OnEnter", ShowBagTooltip)
+        line:HookScript("OnLeave", HideBagTooltip)
+        return cell
+    end,
+    ---@param _ LibDataGridRenderer
+    ---@param cell Frame
+    ---@param row AddonRow
+    Fill = function(_, cell, row)
+        cell.icon:SetTexture(C_Item.GetItemIconByID(row.item))
+        cell.text:SetText(BagText(row))
+    end,
+}
+
 ---@type LibDataGridColumnDef[]
 local COLUMNS = {
     {
@@ -52,13 +105,8 @@ local COLUMNS = {
         value = function(row)
             return Addon.BagName(row.item)
         end,
-        ---@param row AddonRow
-        ---@return string
-        text = function(row)
-            ---@type { hex: string }
-            local color = ITEM_QUALITY_COLORS[C_Item.GetItemQualityByID(row.item) or 1]
-            return color.hex .. Addon.BagName(row.item) .. "|r"
-        end,
+        text = BagText,
+        renderer = BagCell,
     },
     { key = "slots", label = L.COLUMN_SLOTS, type = DT.number, align = DG.aligns.right },
     { key = "gain", label = L.COLUMN_GAIN, type = DT.number, align = DG.aligns.right },
@@ -139,8 +187,9 @@ end
 ---@return AddonWindow
 function Addon:CreateWindow()
     local profile = self.db.profile
+    local skin = self:Skin()
     local frame = CreateFrame("Frame", Addon.Global("Window"), UIParent, "BackdropTemplate")
-    DG.SkinMixin:Backdrop(frame)
+    skin:Backdrop(frame)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -167,8 +216,10 @@ function Addon:CreateWindow()
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText(L.TITLE)
+    skin:Font(title)
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -2, -2)
+    skin:CloseButton(close)
     close:SetScript("OnClick", function()
         frame:Hide()
     end)
@@ -193,10 +244,10 @@ function Addon:CreateWindow()
     view:RegisterCallback(DG.events.SortChanged, function(_, changed)
         profile.sort = changed:GetSort()
     end, self)
-    local box = DG:CreateFilterBox(frame, view)
+    local box = DG:CreateFilterBox(frame, view, skin)
     box:SetPoint("TOPLEFT", 10, -32)
     box:SetPoint("TOPRIGHT", -10, -32)
-    local grid = DG:CreateGrid(frame, view, nil, {
+    local grid = DG:CreateGrid(frame, view, skin, {
         ---@param _ LibDataGridGridMixin
         ---@param row AddonRow
         OnRowClick = function(_, row)
@@ -218,7 +269,16 @@ function Addon:CreateWindow()
     frame:SetScript("OnShow", function()
         self:UpdateWindow()
     end)
-    return { frame = frame, view = view, box = box, grid = grid, empty = empty, close = close, grip = grip }
+    return {
+        frame = frame,
+        title = title,
+        view = view,
+        box = box,
+        grid = grid,
+        empty = empty,
+        close = close,
+        grip = grip,
+    }
 end
 
 ---Shows the window, made the first time, with the list worked out (by its OnShow when it was

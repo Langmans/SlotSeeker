@@ -91,6 +91,44 @@ describe("the window", function()
         }, texts)
     end)
 
+    it("draws the bag cell with its icon, and shows the bag's tooltip over its row", function()
+        local c = shown()
+        local col = column(c, "bag")
+        local line = CreateFrame("Button")
+        local cell = col.renderer:Create(line, col)
+        local satchel = gridRow(c, ITEMS.satchel)
+        line.row = satchel
+        col.renderer:Fill(cell, satchel, col)
+        assert.are.equal(133000 + ITEMS.satchel, cell.icon.texture)
+        assert.are.equal("|cff000001Brown Leather Satchel|r", cell.text:GetText())
+        line:Run("OnEnter")
+        assert.are.equal(ITEMS.satchel, c.tooltipItem)
+        assert.are.equal(line, c.tooltipOwner)
+        line:Run("OnLeave")
+        assert.is_false(GameTooltip:IsShown())
+        line.row = nil
+        c.tooltipItem = nil
+        line:Run("OnEnter")
+        assert.is_nil(c.tooltipItem)
+    end)
+
+    it("asks the client for a bag it has no name for, and redraws once it has the name", function()
+        local c = shown(function(c)
+            c.uncached[ITEMS.satchel] = true
+            c.uncached[ITEMS.heavy] = true
+        end)
+        assert.are.equal("item:4498", gridRow(c, ITEMS.satchel).name)
+        assert.is_true(#c.itemRequests >= 2)
+        local timers = #c.timers
+        c:fire("ITEM_DATA_LOAD_RESULT", ITEMS.knapsack, true)
+        assert.are.equal(timers, #c.timers, "not asked for: nothing to redraw")
+        c:loadItem(ITEMS.satchel):loadItem(ITEMS.heavy)
+        assert.are.equal(timers + 1, #c.timers, "one redraw for both")
+        c:advance(0.3)
+        assert.are.equal("Brown Leather Satchel", gridRow(c, ITEMS.satchel).name)
+        assert.are.equal("Heavy Brown Bag", gridRow(c, ITEMS.heavy).name)
+    end)
+
     it("names a bag the client has not cached by its ID", function()
         local c = shown()
         local r = gridRow(c, ITEMS.satchel)

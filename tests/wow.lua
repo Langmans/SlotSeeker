@@ -195,6 +195,7 @@ end
 ---@field noTooltipData boolean? a client without TooltipDataProcessor
 ---@field realData boolean? keep the generated Data\ file instead of the fixture
 ---@field auction table<number, number>? Auctionator's prices by item ID; nil: no Auctionator
+---@field elvui boolean? ElvUI loaded: its Toolkit's SetTemplate/FontTemplate on frames and its Skins module, recorded on the frames
 ---@field questie table? QuestieDB's view: quests[id] = { name, startedBy }, npcs[id] = { name, spawns }, maps (AreaID -> uiMapID, nil: no zone table), contract (4 by default), broken (every read raises); nil: no QuestieDB
 
 ---@param opts TestClientOptions?
@@ -218,6 +219,10 @@ function NewClient(opts)
         bags = { [0] = { item = ITEMS.backpack, slots = 16 } },
         contents = {},
         shift = false,
+        -- Items the client has not loaded yet: no name until client:loadItem. itemRequests: the
+        -- items asked for with C_Item.RequestLoadItemDataByID.
+        uncached = {},
+        itemRequests = {},
     }
 
     function GetLocale()
@@ -367,8 +372,12 @@ function NewClient(opts)
             return id, "", "", "", 133000 + id, info.class, info.subclass
         end,
         GetItemNameByID = function(item)
+            if client.uncached[idOf(item)] then return nil end
             local info = ITEM_INFO[idOf(item)]
             return info and info.name
+        end,
+        RequestLoadItemDataByID = function(item)
+            client.itemRequests[#client.itemRequests + 1] = idOf(item)
         end,
         GetItemQualityByID = function(item)
             local info = ITEM_INFO[idOf(item)]
@@ -444,6 +453,30 @@ function NewClient(opts)
         }
     else
         LibQuestieDB = nil
+    end
+
+    -- ElvUI's engine and its Skins module (opts.elvui); a skinned frame's elvSkinned says how.
+    if opts.elvui then
+        local skins = {}
+        for method, kind in pairs({
+            HandleCloseButton = "close",
+            HandleButton = "button",
+            HandleEditBox = "editbox",
+            HandleSliderFrame = "slider",
+        }) do
+            skins[method] = function(_, frame)
+                frame.elvSkinned = kind
+            end
+        end
+        ElvUI = {
+            {
+                GetModule = function(_, name)
+                    if name == "Skins" then return skins end
+                end,
+            },
+        }
+    else
+        ElvUI = nil
     end
 
     -- The chat box's link insertion. client.linked: every link put in.
@@ -689,6 +722,15 @@ function NewClient(opts)
     function Region:SetTexture(texture)
         self.texture = texture
     end
+    -- ElvUI's Toolkit on every frame (opts.elvui): elvTemplate and elvFontSize record the calls.
+    if opts.elvui then
+        function Region:SetTemplate(template)
+            self.elvTemplate = template
+        end
+        function Region:FontTemplate(_, size)
+            self.elvFontSize = size
+        end
+    end
     local function newRegion(fields)
         fields = fields or {}
         fields.shown = true
@@ -734,6 +776,13 @@ function NewClient(opts)
     client.tooltipLines = {}
     function GameTooltip:AddLine(text, r, g, b)
         client.tooltipLines[#client.tooltipLines + 1] = { text, r, g, b }
+    end
+    -- client.tooltipOwner, client.tooltipItem: what the tooltip was last set to show.
+    function GameTooltip:SetOwner(owner)
+        client.tooltipOwner = owner
+    end
+    function GameTooltip:SetItemByID(itemID)
+        client.tooltipItem = itemID
     end
     client.tooltipPostCalls = {}
     TooltipDataProcessor = not opts.noTooltipData
@@ -920,6 +969,12 @@ function NewClient(opts)
         self.contents[bag] = self.contents[bag] or {}
         self.contents[bag][slot] = item
         return self:fire("BAG_UPDATE_DELAYED")
+    end
+
+    ---The client has loaded an item's data: ITEM_DATA_LOAD_RESULT.
+    function client:loadItem(itemID)
+        self.uncached[itemID] = nil
+        return self:fire("ITEM_DATA_LOAD_RESULT", itemID, true)
     end
 
     ---The player levels up to `level`: PLAYER_LEVEL_UP.

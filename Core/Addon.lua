@@ -102,6 +102,7 @@ function Addon:OnEnable()
     self:RegisterEvent("BAG_UPDATE_DELAYED", "Changed")
     self:RegisterEvent("PLAYER_LEVEL_UP", "LevelUp")
     self:RegisterEvent("SKILL_LINES_CHANGED", "Changed")
+    self:RegisterEvent("ITEM_DATA_LOAD_RESULT", "ItemLoaded")
 end
 
 ---Bags or skills changed: the list is worked out again when it shows.
