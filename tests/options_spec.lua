@@ -19,6 +19,14 @@ describe("the options", function()
         assert.is_true(gold.get())
         gold.set(nil, false)
         assert.is_false(c.Addon.db.profile.countGold)
+        for _, key in ipairs({ "expensiveGold", "tooExpensiveGold" }) do
+            local slider = options.args[key]
+            assert.are.equal("range", slider.type)
+            assert.are.equal(0, slider.get())
+            slider.set(nil, 12)
+            assert.are.equal(12, c.Addon.db.profile[key])
+            assert.is_true(slider.disabled(), "greyed while gold is left out")
+        end
     end)
 
     it("open in their own window with the options or config command", function()

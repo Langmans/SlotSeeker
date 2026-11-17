@@ -77,6 +77,10 @@ local DEFAULTS = {
         tooltip = true,
         -- A vendor or auction price above the player's gold makes a source too expensive.
         countGold = true,
+        -- Fixed limits in gold, for gold kept on alts: from expensiveGold a source is hard, above
+        -- tooExpensiveGold too expensive. 0: no expensive limit; the gold carried for the other.
+        expensiveGold = 0,
+        tooExpensiveGold = 0,
         -- The list window: { point, relativePoint, x, y, width, height }, its filter tree and sort.
         window = nil,
         filter = nil,

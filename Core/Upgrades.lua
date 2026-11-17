@@ -41,15 +41,24 @@ for key, skill in pairs(Addon.professions) do
     professionNames[skill] = L["PROFESSION_" .. key:upper()]
 end
 
+local COPPER_PER_GOLD = 10000
+
 -- The player as the list sees them, read again for each list: skills are ranks by skill line ID;
--- gold is nil when the option leaves it out.
----@type { level: number, faction: string, classBit: number, skills: table<number, number>, gold: number? }
+-- the price limits in copper (tooExpensive: the fixed limit, else the gold carried), both nil when
+-- the option leaves gold out.
+---@type { level: number, faction: string, classBit: number, skills: table<number, number>, expensive: number?, tooExpensive: number? }
 local player = { level = 1, faction = "", classBit = 0, skills = {} }
 
 ---@param self Addon
 local function ReadPlayer(self)
+    local profile = self.db.profile
     player.level = self:PlayerLevel()
-    player.gold = self.db.profile.countGold and GetMoney() or nil
+    player.expensive, player.tooExpensive = nil, nil
+    if profile.countGold then
+        local fixed = profile.tooExpensiveGold --[[@as number]]
+        player.tooExpensive = fixed > 0 and fixed * COPPER_PER_GOLD or GetMoney()
+        if profile.expensiveGold > 0 then player.expensive = profile.expensiveGold * COPPER_PER_GOLD end
+    end
     player.faction = UnitFactionGroup("player")
     player.classBit = 2 ^ (select(3, UnitClass("player")) - 1)
     wipe(player.skills)
@@ -80,11 +89,14 @@ local function Consider(row, source, tier, level, where)
     return true
 end
 
----A price's tier: too expensive above the player's gold, else now; now for no price at all.
+---A price's tier: too expensive above the limit (the fixed one, else the gold carried), hard from
+---the expensive limit, else now; now for no price at all.
 ---@param price number?
 ---@return number
 local function PriceTier(price)
-    if price and player.gold and price > player.gold then return T.tooExpensive end
+    if not price then return T.now end
+    if player.tooExpensive and price > player.tooExpensive then return T.tooExpensive end
+    if player.expensive and price >= player.expensive then return T.hard end
     return T.now
 end
 

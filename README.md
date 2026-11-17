@@ -49,7 +49,8 @@ pickup), drop. A source has a tier:
 |---|---|
 | Now | a vendor or the auction house; a quest up to two levels above you; a craft at your skill |
 | Hard | a quest or creature three or four levels above you; a craft above your skill |
-| Too expensive | a vendor or auction house price above the gold you carry ("Count my gold", on by default) |
+| Hard (price) | a price from the "Hard from" limit on, when that is set |
+| Too expensive | a price above the "Too expensive above" limit, or with that at 0 above the gold you carry ("Count my gold", on by default) |
 | Too hard | five or more above, or a quest you cannot take yet |
 
 The bands are the quest log's colours. A source without a known price (no Auctionator, or no

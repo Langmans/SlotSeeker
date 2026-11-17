@@ -44,6 +44,8 @@
 ---@class AddonProfile
 ---@field tooltip boolean the gain line under bag tooltips
 ---@field countGold boolean a price above the player's gold makes a source too expensive
+---@field expensiveGold number from this many gold a source is hard; 0 none
+---@field tooExpensiveGold number above this many gold a source is too expensive; 0 the gold carried
 ---@field window? AddonPlace the list window's place and size
 ---@field filter? LibDataGridGroup the list's filter tree
 ---@field sort? LibDataGridSortKey[] the list's sort

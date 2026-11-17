@@ -6,6 +6,43 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
+local MAX_GOLD = 1000 -- the sliders' top, in gold
+
+---A gold limit slider over a profile field, greyed while gold is left out; the list follows it.
+---@param self Addon
+---@param key "expensiveGold"|"tooExpensiveGold"
+---@param name string
+---@param desc string
+---@param order number
+---@return table
+local function GoldSlider(self, key, name, desc, order)
+    local profile = self.db.profile
+    return {
+        type = "range",
+        name = name,
+        desc = desc,
+        order = order,
+        min = 0,
+        softMax = 100,
+        max = MAX_GOLD,
+        step = 1,
+        width = "double",
+        disabled = function()
+            return not profile.countGold
+        end,
+        ---@return number
+        get = function()
+            return profile[key] --[[@as number]]
+        end,
+        ---@param _ table AceConfig's info
+        ---@param value number
+        set = function(_, value)
+            profile[key] = value
+            self:UpdateWindow()
+        end,
+    }
+end
+
 ---The options table, asked for each time the page draws.
 ---@return table
 function Addon:OptionsTable()
@@ -45,10 +82,18 @@ function Addon:OptionsTable()
                     self:UpdateWindow()
                 end,
             },
+            expensiveGold = GoldSlider(self, "expensiveGold", L.OPTION_EXPENSIVE, L.OPTION_EXPENSIVE_DESC, 3),
+            tooExpensiveGold = GoldSlider(
+                self,
+                "tooExpensiveGold",
+                L.OPTION_TOO_EXPENSIVE,
+                L.OPTION_TOO_EXPENSIVE_DESC,
+                4
+            ),
             open = {
                 type = "execute",
                 name = L.OPTION_OPEN,
-                order = 3,
+                order = 5,
                 func = function()
                     self:ShowWindow()
                 end,

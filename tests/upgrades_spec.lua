@@ -251,6 +251,19 @@ describe("the upgrades", function()
         assert.is_true(T.hard < T.tooExpensive and T.tooExpensive < T.tooHard)
     end)
 
+    it("follow fixed gold limits when set: hard from the first, too expensive above the second", function()
+        local c = client(function(c)
+            c.money = 0
+        end, { auction = { [ITEMS.knapsack] = 30000, [ITEMS.huge] = 60000 } })
+        local profile, T = c.Addon.db.profile, c.Addon.tiers
+        profile.expensiveGold, profile.tooExpensiveGold = 2, 5
+        assert.are.equal(T.now, row(c, ITEMS.satchel).tier, "526 copper, under 2 gold")
+        assert.are.equal(T.hard, row(c, ITEMS.knapsack).tier, "3 gold at the auction house: from 2 gold")
+        assert.are.equal(T.tooExpensive, row(c, ITEMS.huge).tier, "6 gold at the auction house")
+        profile.expensiveGold = 0
+        assert.are.equal(T.now, row(c, ITEMS.knapsack).tier, "no expensive limit")
+    end)
+
     it("leave the player's gold out when the option is off", function()
         local c = client(function(c)
             c.money = 0
