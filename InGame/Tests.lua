@@ -43,4 +43,23 @@ end
 function Tests:PlayerLevelIsANumber()
     IsTrue(type(UnitLevel("player")) == "number")
 end
+
+-- With ItemDB installed: the readers Core\ItemDB.lua calls, and Hallow's End's Pumpkin Bag as a
+-- drop with the "event" condition, as tests/itemdb_spec.lua has it.
+local PUMPKIN_BAG = 20400
+function Tests:ItemDBApi()
+    ---@type LibItemDB?
+    local lib = LibStub("LibItemDB-1.0", true)
+    if not lib then return end
+    Exists(lib.GetPrice)
+    Exists(lib.GetNpcPlaces)
+    Exists(lib.RegisterCallback)
+    local holiday = false
+    ---@type LibItemDBItemPlace[]
+    local places = lib:GetItemPlaces(PUMPKIN_BAG) or {}
+    for _, place in ipairs(places) do
+        if place.kind == "drop" and place.condition == "event" then holiday = true end
+    end
+    IsTrue(holiday)
+end
 --@end-debug@

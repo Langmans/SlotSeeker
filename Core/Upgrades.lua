@@ -100,16 +100,47 @@ local function PriceTier(price)
     return T.now
 end
 
----Auctionator's last price for an item, through its public API; nil without it, or when it fails.
+---An item's auction price: ItemDB's (Core\ItemDB.lua), else Auctionator's last one through its
+---public API; nil without either, or when they fail.
 ---@param itemID number
 ---@return number?
 local function AuctionPrice(itemID)
+    local price = Addon.ItemDBPrice(itemID)
+    if price then return price end
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     local GetPrice = api and api.GetAuctionPriceByItemID
     if not GetPrice then return nil end
-    local ok, price = pcall(GetPrice, Addon.NAME, itemID)
-    if ok then return price end
+    local ok, last = pcall(GetPrice, Addon.NAME, itemID)
+    if ok then
+        return last --[[@as number?]]
+    end
     return nil
+end
+
+---Considers a bag's drops: a holiday drop (ItemDB) as one, too hard whatever its level since it
+---waits for the holiday, else each creature and the world drop by level.
+---@param self Addon
+---@param row AddonRow
+---@param bag AddonBag
+local function ConsiderDrops(self, row, bag)
+    local holiday = Addon.HolidayDrop(row.item)
+    if holiday then
+        Consider(row, S.drop, T.tooHard, nil, L.HOLIDAY_DROP:format(holiday))
+        return
+    end
+    for _, drop in ipairs(bag.drops or NONE) do
+        local name = self:NpcName(drop.npc)
+        Consider(
+            row,
+            S.drop,
+            Addon.LevelTier(drop.level, player.level),
+            drop.level,
+            L.WHERE_DROP:format(name, drop.level)
+        )
+    end
+    if bag.worldDrop then
+        Consider(row, S.drop, Addon.LevelTier(bag.level, player.level), bag.level, L.WORLD_DROP:format(bag.level))
+    end
 end
 
 ---Fills a row's source, tier, level, where and prices from the bag's sources. Returns whether the
@@ -151,19 +182,7 @@ local function Evaluate(self, row, bag)
         row.auction = AuctionPrice(row.item)
         Consider(row, S.auction, PriceTier(row.auction))
     end
-    for _, drop in ipairs(bag.drops or NONE) do
-        local name = self:NpcName(drop.npc)
-        Consider(
-            row,
-            S.drop,
-            Addon.LevelTier(drop.level, player.level),
-            drop.level,
-            L.WHERE_DROP:format(name, drop.level)
-        )
-    end
-    if bag.worldDrop then
-        Consider(row, S.drop, Addon.LevelTier(bag.level, player.level), bag.level, L.WORLD_DROP:format(bag.level))
-    end
+    ConsiderDrops(self, row, bag)
     local price = row.vendor and row.auction and math.min(row.vendor, row.auction) or row.vendor or row.auction
     if price then row.perSlot = math.floor(price / row.gain + 0.5) end
     return row.source ~= nil

@@ -3,7 +3,8 @@ local _, ns = ...
 -- Names and spots: the addon's own data, and QuestieDB's when it is installed. QuestieDB (GPL)
 -- is only read at run time through its public API, LibQuestieDB, never copied into the data:
 -- quest and NPC names in the client's language, quest givers and spawn spots where the data has
--- none. An incompatible contract or a read that fails leaves the addon's own data.
+-- none. An incompatible contract or a read that fails leaves the addon's own data. Where QuestieDB
+-- has no NPC, ItemDB's (Core\ItemDB.lua) comes next.
 
 ---@type Addon
 local Addon = ns
@@ -108,12 +109,12 @@ function Addon:QuestName(id)
     return Ask(QuestTitle, id) or (quest and quest.name) or L.UNKNOWN:format(id)
 end
 
----An NPC's name: QuestieDB's (the client's language), else the data's.
+---An NPC's name: QuestieDB's or ItemDB's (the client's language), else the data's.
 ---@param id number
 ---@return string
 function Addon:NpcName(id)
-    local npc = self.data.npcs[id]
-    return Ask(NpcTitle, id) or (npc and npc.name) or L.UNKNOWN:format(id)
+    local npc, other = self.data.npcs[id], Addon.ItemDBNpc(id)
+    return Ask(NpcTitle, id) or (other and other.name) or (npc and npc.name) or L.UNKNOWN:format(id)
 end
 
 ---Who gives a quest: the data's giver, else QuestieDB's first NPC starter.
@@ -127,9 +128,25 @@ function Addon:QuestGiver(id)
     return npcs and npcs[1]
 end
 
+---Adds QuestieDB's spawns of an NPC, on the map of their zone. Spots it marks unknown (-1, -1)
+---and zones without a map are left out.
+---@param points table[]
+---@param id number
+---@param name string
+local function AddQuestieSpots(points, id, name)
+    local spawns = Ask(NpcSpawns, id) --[[@as LibQuestieDBSpawns?]]
+    if not spawns then return end
+    local lib = Questie() --[[@as LibQuestieDB]]
+    for area, spots in pairs(spawns) do
+        local map = MapOf(lib, area)
+        for _, spot in ipairs(map and spots or {}) do
+            if spot[1] >= 0 then points[#points + 1] = { map, spot[1] / 100, spot[2] / 100, name } end
+        end
+    end
+end
+
 ---Adds an NPC's spawn spots to a list of points ({ map, x, y, name }, x and y from 0 to 1): the
----data's pins, else QuestieDB's spawns on the map of their zone. Spots QuestieDB marks unknown
----(-1, -1) and zones without a map are left out.
+---data's pins, else QuestieDB's spawns, else ItemDB's places.
 ---@param points table[]
 ---@param id number
 function Addon:AddNpcSpots(points, id)
@@ -143,13 +160,10 @@ function Addon:AddNpcSpots(points, id)
         end
         return
     end
-    local spawns = Ask(NpcSpawns, id) --[[@as LibQuestieDBSpawns?]]
-    if not spawns then return end
-    local lib = Questie() --[[@as LibQuestieDB]]
-    for area, spots in pairs(spawns) do
-        local map = MapOf(lib, area)
-        for _, spot in ipairs(map and spots or {}) do
-            if spot[1] >= 0 then points[#points + 1] = { map, spot[1] / 100, spot[2] / 100, name } end
-        end
+    local before = #points
+    AddQuestieSpots(points, id, name)
+    local other = #points == before and Addon.ItemDBNpc(id)
+    for _, spot in ipairs(other and other.spots or {}) do
+        points[#points + 1] = { spot[1], spot[2], spot[3], name }
     end
 end

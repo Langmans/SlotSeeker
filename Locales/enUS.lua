@@ -52,6 +52,8 @@ L.WHERE_CRAFT = "%s %d"
 L.WHERE_DROP = "%s (level %d)"
 -- A drop from many creatures, around a level.
 L.WORLD_DROP = "World drop (level %d)"
+-- A drop that only happens during a holiday (Hallow's End's Pumpkin Bag), with its chance.
+L.HOLIDAY_DROP = "Holiday drop (%s%%)"
 -- A creature or quest the data has no name for; %d is its ID.
 L.UNKNOWN = "#%d"
 

@@ -18,3 +18,7 @@
 - Bag icons, the bag's own tooltip over its row, names that arrive later, and ElvUI's look.
 - With Questie: quest and NPC names in the client's language, and quest givers and spawn spots
   from its QuestieDB where the data has none.
+- With ItemDB: auction prices from the source you picked in it (Auctionator, Auctioneer,
+  TradeSkillMaster or its own scan), refreshed when its scan ends; holiday drops such as the
+  Pumpkin Bag marked as such and sunk to "Too hard"; NPC names and spots where the data and
+  QuestieDB have none.

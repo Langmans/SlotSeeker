@@ -110,6 +110,11 @@
 ---@field side string an Addon.factions value
 ---@field pins table<number, number[]> spawn spots per uiMapID, flattened x1, y1, x2, y2 in map percent
 
+---A creature as ItemDB has it (Core\ItemDB.lua).
+---@class AddonItemDBNpc
+---@field name? string
+---@field spots number[][] { uiMapID, x, y }, x and y from 0 to 1
+
 ---A row of the upgrade list (Core\Upgrades.lua), kept per bag and refilled.
 ---@class AddonRow
 ---@field item number

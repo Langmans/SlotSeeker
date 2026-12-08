@@ -19,7 +19,10 @@ disappearing.
   none), the reagent slot (reagent and profession bags), a hunter's quiver or ammo pouch and a
   warlock's soul bag.
 - **Prices**: the vendor's price comes with the data; the auction house price from
-  [Auctionator](https://www.curseforge.com/wow/addons/auctionator) when you have it.
+  [ItemDB](https://www.curseforge.com/wow/addons/libitemdb) (whichever price source you switch on
+  there with `/itemdb`) or else [Auctionator](https://www.curseforge.com/wow/addons/auctionator).
+- **With ItemDB**: holiday drops (the Pumpkin Bag) marked as such, and NPC names and spots where
+  the data and Questie have none.
 - **With [Questie](https://www.curseforge.com/wow/addons/questie)**: quest and NPC names in your
   client's language, and quest givers and spawn spots the data lacks, from its QuestieDB.
 
@@ -55,10 +58,12 @@ pickup), drop. A source has a tier:
 | Too expensive | a price above the "Too expensive above" limit, or with that at 0 above the gold you carry ("Count my gold", on by default) |
 | Too hard | five or more above, or a quest you cannot take yet |
 
-The bands are the quest log's colours. A source without a known price (no Auctionator, or no
-scan of that bag) is not too expensive: there is nothing to compare. The list is worked out again
-when your gold changes (`PLAYER_MONEY`) and when the auction house closes, since that is where a
-scan happens and Auctionator's API says nothing when one ends. A lower tier wins, then less effort. The list sorts by
+The bands are the quest log's colours. A holiday drop is too hard whatever its level: it waits
+for the holiday. A source without a known price (no price addon, or no scan of that bag) is not
+too expensive: there is nothing to compare. The list is worked out again when your gold changes
+(`PLAYER_MONEY`), when the auction house closes, since that is where a scan happens and
+Auctionator's API says nothing when one ends, and on ItemDB's `LibItemDB_ScanComplete` and
+`LibItemDB_PriceSettingsChanged`. A lower tier wins, then less effort. The list sorts by
 tier, then slot group, slots gained, effort and name. Vendors and quests of the other faction,
 and bags of another class, are left out.
 
@@ -80,6 +85,22 @@ a quest's first NPC starter where the data has no giver, and an NPC's spawns whe
 no pins. Its spawns are per AreaID; its ZoneDB support module's `areaIdToUiMapId` tables (Lua
 text, read once) give the uiMapID LibGoThere takes. Every read goes through `pcall`: a failing
 or incompatible QuestieDB leaves the addon's own data.
+
+### ItemDB
+
+`Core\ItemDB.lua` reads LibItemDB-1.0 (addon "ItemDB", MIT, MINOR 51 or later, once `IsReady`),
+when installed, at run time:
+
+- `GetPrice(itemID)`: the auction price, before Auctionator's own API. Every price source is off
+  in ItemDB until the player switches one on; with none on, Auctionator's API still answers.
+- `GetItemPlaces(itemID)`: a drop with the condition `event` makes the bag a holiday drop, with
+  its chance.
+- `GetNpcPlaces(npcID)`: an NPC's name and its points per uiMapID, after the data's pins and
+  QuestieDB's spawns. Its places come from Classic's world, so NPCs only Forever has are not
+  there.
+
+Its answers are kept per ID (its data does not change, and each read builds new tables); every
+read goes through `pcall`.
 
 ### Saved data (`SlotSeekerDB`, AceDB)
 

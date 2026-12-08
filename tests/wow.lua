@@ -196,6 +196,7 @@ end
 ---@field realData boolean? keep the generated Data\ file instead of the fixture
 ---@field auction table<number, number>? Auctionator's prices by item ID; nil: no Auctionator
 ---@field elvui boolean? ElvUI loaded: its Toolkit's SetTemplate/FontTemplate on frames and its Skins module, recorded on the frames
+---@field itemDB table? LibItemDB's view: prices[itemID] (copper), items[itemID] (GetItemPlaces' rows), npcs[npcID] (GetNpcPlaces' row), minor (52 by default), ready (false: not ready), broken (every read raises); nil: no ItemDB
 ---@field questie table? QuestieDB's view: quests[id] = { name, startedBy }, npcs[id] = { name, spawns }, maps (AreaID -> uiMapID, nil: no zone table), contract (4 by default), broken (every read raises); nil: no QuestieDB
 
 ---@param opts TestClientOptions?
@@ -914,6 +915,33 @@ function NewClient(opts)
     function GoThere:NavigateNearest(owner, points)
         client.routes[#client.routes + 1] = { owner = owner, points = points }
         return "tomtom", 1
+    end
+
+    -- LibItemDB-1.0 (addon ItemDB), when opts.itemDB gives its view: the readers the addon calls
+    -- and CallbackHandler's RegisterCallback. client:itemDBFire delivers one of its callbacks.
+    local itemDB = opts.itemDB
+    local itemDBCallbacks = {}
+    if itemDB then
+        local lib = LibStub:NewLibrary("LibItemDB-1.0", itemDB.minor or 52) --[[@as table]]
+        local function read(field)
+            return function(_, id)
+                if itemDB.broken then error("ItemDB broke") end
+                return itemDB[field][id]
+            end
+        end
+        function lib:IsReady()
+            return itemDB.ready ~= false
+        end
+        lib.GetPrice, lib.GetItemPlaces, lib.GetNpcPlaces = read("prices"), read("items"), read("npcs")
+        function lib.RegisterCallback(target, event, method)
+            itemDBCallbacks[event] = function(...)
+                target[method](target, event, ...)
+            end
+        end
+    end
+    function client:itemDBFire(event, ...)
+        if itemDBCallbacks[event] then itemDBCallbacks[event](...) end
+        return self
     end
 
     ---Delivers an event to every frame registered for it.
