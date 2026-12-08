@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" width="880" height="470" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>SlotSeeker's list for a level 20 character with Tailoring 100 and a six-slot bag as the smallest: bags they can get, by reach (Now, Hard, Too expensive, Too hard), with source, where, prices and price per slot; and a bag's tooltip line</title>
+  <defs>
+    <linearGradient id="tt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1028" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#050918" stop-opacity="0.96"/>
+    </linearGradient>
+    <style>
+      .window { fill: #101010; fill-opacity: 0.95; stroke: #5a5a5a; stroke-width: 1; }
+      .title { fill: #ffd100; font-size: 14px; }
+      .close { stroke: #a0a0a0; stroke-width: 2; stroke-linecap: round; }
+      .filter { fill: #000000; stroke: #4a4a4a; stroke-width: 1; }
+      .filterText { fill: #ffffff; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+      .btn { fill: #2a2a2a; stroke: #6a6a6a; stroke-width: 1; }
+      .btnText { fill: #ffd100; text-anchor: middle; }
+      .head { fill: #d8d8e0; font-weight: bold; }
+      .headLine { stroke: #4a4a4a; stroke-width: 1; }
+      .sort { fill: #ffd100; }
+      .row { fill: #ffffff; }
+      .alt { fill: #ffffff; fill-opacity: 0.04; }
+      .hover { fill: #ffd100; fill-opacity: 0.12; }
+      .dim { fill: #9a9a9a; }
+      .green { fill: #1eff00; }
+      .now { fill: #ffff00; }
+      .hard { fill: #ff8040; }
+      .red { fill: #ff2020; }
+      .gold { fill: #ffd100; }
+      .silver { fill: #c7c7cf; }
+      .box { fill: url(#tt); stroke: #8c8c8c; stroke-width: 2; }
+      .ttItem { fill: #ffffff; font-size: 14px; }
+      .tt { fill: #ffffff; font-size: 12px; }
+      .ttGain { fill: #1eff00; font-size: 12px; }
+      .label { fill: #8a8fa3; font-size: 11px; }
+    </style>
+  </defs>
+  <rect width="880" height="470" rx="12" fill="#1b1d26"/>
+
+  <!-- The list window (/seek) -->
+  <rect class="window" x="20" y="20" width="840" height="356" rx="4"/>
+  <text class="title" x="32" y="42">SlotSeeker</text>
+  <path class="close" d="M840 32 L848 40 M848 32 L840 40"/>
+
+  <rect class="filter" x="32" y="54" width="720" height="22" rx="2"/>
+  <text class="filterText" x="40" y="69">[Slot] = Bag</text>
+  <rect class="btn" x="760" y="54" width="88" height="22" rx="3"/><text class="btnText" x="804" y="69">Apply</text>
+
+  <!-- Column headers; sorted on Reach -->
+  <g class="head">
+    <text x="32" y="98">Bag</text>
+    <text x="196" y="98">Slots</text>
+    <text x="240" y="98">Gain</text>
+    <text x="282" y="98">Slot</text>
+    <text x="320" y="98">Source</text>
+    <text x="418" y="98">Reach <tspan class="sort">▲</tspan></text>
+    <text x="510" y="98">Level</text>
+    <text x="552" y="98">Where</text>
+    <text x="706" y="98">Vendor</text>
+    <text x="756" y="98">Auction</text>
+    <text x="810" y="98">Per slot</text>
+  </g>
+  <line class="headLine" x1="32" y1="106" x2="848" y2="106"/>
+
+  <!-- Rows: 22 high from y 110; the second is under the mouse -->
+  <rect class="alt" x="30" y="110" width="820" height="22"/>
+  <text class="row" x="32" y="125">Large Knapsack</text><text class="row" x="196" y="125">12</text><text class="row" x="240" y="125">+6</text><text class="row" x="282" y="125">Bag</text><text class="row" x="320" y="125">Auction house</text><text class="now" x="418" y="125">Now</text><text class="dim" x="552" y="125">-</text><text class="dim" x="706" y="125">-</text><text class="gold" x="756" y="125">4g 50s</text><text class="silver" x="810" y="125">75s</text>
+
+  <rect class="hover" x="30" y="132" width="820" height="22"/>
+  <text class="row" x="32" y="147">Heavy Brown Bag</text><text class="row" x="196" y="147">10</text><text class="row" x="240" y="147">+4</text><text class="row" x="282" y="147">Bag</text><text class="row" x="320" y="147">Vendor</text><text class="now" x="418" y="147">Now</text><text class="row" x="552" y="147">Stormwind City</text><text class="gold" x="706" y="147">2g</text><text class="gold" x="756" y="147">2g 40s</text><text class="silver" x="810" y="147">50s</text>
+
+  <rect class="alt" x="30" y="154" width="820" height="22"/>
+  <text class="row" x="32" y="169">Large Rucksack</text><text class="row" x="196" y="169">10</text><text class="row" x="240" y="169">+4</text><text class="row" x="282" y="169">Bag</text><text class="row" x="320" y="169">Drop</text><text class="now" x="418" y="169">Now</text><text class="row" x="510" y="169">20</text><text class="row" x="552" y="169">Foe Reaper 4000 (level 20)</text><text class="dim" x="706" y="169">-</text><text class="gold" x="756" y="169">1g 80s</text><text class="silver" x="810" y="169">45s</text>
+
+  <text class="row" x="32" y="191">Green Woolen Bag</text><text class="row" x="196" y="191">10</text><text class="row" x="240" y="191">+4</text><text class="row" x="282" y="191">Bag</text><text class="row" x="320" y="191">Craft</text><text class="now" x="418" y="191">Now</text><text class="row" x="552" y="191">Tailoring 75</text><text class="dim" x="706" y="191">-</text><text class="gold" x="756" y="191">1g 20s</text><text class="silver" x="810" y="191">30s</text>
+
+  <rect class="alt" x="30" y="198" width="820" height="22"/>
+  <text class="row" x="32" y="213">Brown Leather Satchel</text><text class="row" x="196" y="213">8</text><text class="row" x="240" y="213">+2</text><text class="row" x="282" y="213">Bag</text><text class="row" x="320" y="213">Vendor</text><text class="now" x="418" y="213">Now</text><text class="row" x="552" y="213">Stormwind City</text><text class="silver" x="706" y="213">25s</text><text class="silver" x="756" y="213">30s</text><text class="silver" x="810" y="213">12s</text>
+
+  <text class="row" x="32" y="235">Woolen Bag</text><text class="row" x="196" y="235">8</text><text class="row" x="240" y="235">+2</text><text class="row" x="282" y="235">Bag</text><text class="row" x="320" y="235">Craft</text><text class="now" x="418" y="235">Now</text><text class="row" x="552" y="235">Tailoring 50</text><text class="dim" x="706" y="235">-</text><text class="silver" x="756" y="235">45s</text><text class="silver" x="810" y="235">22s</text>
+
+  <rect class="alt" x="30" y="242" width="820" height="22"/>
+  <text class="green" x="32" y="257">Deviate Hide Pack</text><text class="row" x="196" y="257">10</text><text class="row" x="240" y="257">+4</text><text class="row" x="282" y="257">Bag</text><text class="row" x="320" y="257">Quest</text><text class="hard" x="418" y="257">Hard</text><text class="row" x="510" y="257">24</text><text class="row" x="552" y="257">Deviate Hides (level 24)</text><text class="dim" x="706" y="257">-</text><text class="dim" x="756" y="257">-</text><text class="dim" x="810" y="257">-</text>
+
+  <text class="row" x="32" y="279">Small Silk Pack</text><text class="row" x="196" y="279">10</text><text class="row" x="240" y="279">+4</text><text class="row" x="282" y="279">Bag</text><text class="row" x="320" y="279">Craft</text><text class="hard" x="418" y="279">Hard</text><text class="row" x="552" y="279">Tailoring 125</text><text class="dim" x="706" y="279">-</text><text class="gold" x="756" y="279">2g 10s</text><text class="silver" x="810" y="279">52s</text>
+
+  <rect class="alt" x="30" y="286" width="820" height="22"/>
+  <text class="row" x="32" y="301">Huge Brown Sack</text><text class="row" x="196" y="301">12</text><text class="row" x="240" y="301">+6</text><text class="row" x="282" y="301">Bag</text><text class="row" x="320" y="301">Vendor</text><text class="red" x="418" y="301">Too expensive</text><text class="row" x="552" y="301">Stormwind City</text><text class="gold" x="706" y="301">10g</text><text class="dim" x="756" y="301">-</text><text class="gold" x="810" y="301">1g 66s</text>
+
+  <text class="row" x="32" y="323">Troll-hide Bag</text><text class="row" x="196" y="323">14</text><text class="row" x="240" y="323">+8</text><text class="row" x="282" y="323">Bag</text><text class="row" x="320" y="323">Drop</text><text class="red" x="418" y="323">Too hard</text><text class="row" x="510" y="323">45</text><text class="row" x="552" y="323">World drop (level 45)</text><text class="dim" x="706" y="323">-</text><text class="dim" x="756" y="323">-</text><text class="dim" x="810" y="323">-</text>
+
+  <text class="label" x="32" y="356">Level 20, Tailoring 100, 8g in your bags, a Small Brown Pouch (6 slots) as your smallest bag.</text>
+
+  <!-- A bag's tooltip line -->
+  <rect class="box" x="20" y="392" width="300" height="66" rx="4"/>
+  <text class="ttItem" x="32" y="414">Heavy Brown Bag</text>
+  <text class="tt" x="32" y="432">10 Slot Bag</text>
+  <text class="ttGain" x="32" y="450">+4 slots over your smallest bag</text>
+
+  <text class="label" x="340" y="410">Click a row: your route or waypoint addon takes you to the nearest</text>
+  <text class="label" x="340" y="426">vendor or quest giver. Shift-click: the bag's link in chat.</text>
+  <text class="label" x="340" y="450">Filter as text, sort on any column, Ctrl-click for a second one.</text>
+</svg>

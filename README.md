@@ -6,6 +6,8 @@ you can get: from a vendor, a quest, your own craft, the auction house or a drop
 come first; a quest that is still too hard for your level sinks lower in the list instead of
 disappearing.
 
+![The list for a level 20 tailor whose smallest bag has six slots: bags from the auction house, a vendor, a drop and their own craft that they can get now, a quest and a craft that are hard, a vendor bag that costs more than they carry, a world drop too hard for their level; with slots gained, where to go, prices and price per slot. Below it, a bag's tooltip line: +4 slots over your smallest bag.](media/list.svg)
+
 - **The list** (`/seek`): bag, slots, how many you gain, which slot it goes in, the easiest source,
   how far out of reach it is, the quest or creature level, where to go, the vendor price, the
   auction house price and the price per slot gained. Filter it as text (`[Gain] >= 4 AND [Reach]
