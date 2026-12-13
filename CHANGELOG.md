@@ -22,3 +22,4 @@
   TradeSkillMaster or its own scan), refreshed when its scan ends; holiday drops such as the
   Pumpkin Bag marked as such and sunk to "Too hard"; NPC names and spots where the data and
   QuestieDB have none.
+- With _DebugLog installed, a tab under `/dl` with the number of upgrades and whether ItemDB is used.

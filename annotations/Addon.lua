@@ -9,6 +9,7 @@
 ---@field NAME string the folder's name; every name the game sees starts from it
 ---@field SLASH_ALIAS string the slash command's short name
 ---@field Global fun(suffix: string): string a global name of the addon's own, NAME first
+---@field Log fun(category: string, text: string, problem: string?)
 ---@field Readable fun(value: GameValue): boolean not nil and not a secret value
 ---@field L table<string, string> the client language's strings
 ---@field db AddonDB
@@ -150,3 +151,10 @@
 ---@class AddonCommand
 ---@field help string what it does
 ---@field run fun()
+
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil

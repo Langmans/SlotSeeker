@@ -32,7 +32,7 @@ local function Usable(lib, minor)
     return minor >= MIN_MINOR and lib:IsReady()
 end
 
----LibItemDB, when it is installed, new enough and has its data loaded.
+---LibItemDB, when it is installed, new enough and has its data loaded; the log has which.
 ---@return LibItemDB?
 local function ItemDB()
     if itemDB == nil then
@@ -42,6 +42,11 @@ local function ItemDB()
         if lib then
             local ok, usable = pcall(Usable, lib, minor)
             if ok and usable then itemDB = lib end
+        end
+        if itemDB then
+            Addon.Log("itemdb", "ItemDB used")
+        else
+            Addon.Log("itemdb", "ItemDB", lib and "too old or not ready" or "not installed")
         end
     end
     return itemDB or nil

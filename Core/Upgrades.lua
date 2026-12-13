@@ -211,6 +211,8 @@ end
 local rows = {}
 ---@type table<number, AddonRow>
 local pool = {}
+-- The number of upgrades the log has last.
+local logged ---@type number?
 
 ---The bag's name as the client has it, else its item ID.
 ---@param itemID number
@@ -275,6 +277,10 @@ function Addon:Upgrades()
         end
     end
     table.sort(rows, Before)
+    if #rows ~= logged then
+        logged = #rows
+        self.Log("list", logged .. " upgrades")
+    end
     self:SendMessage(self.messages.updated, rows)
     return rows
 end

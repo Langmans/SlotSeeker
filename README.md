@@ -112,6 +112,11 @@ filter tree) and `sort`. Account-wide: `dev` in a development copy (screenshots 
 `<NAME>_UPDATED` (AceEvent `SendMessage`) after the list was worked out again, with the list
 (`AddonRow[]`, see `annotations\Addon.lua`).
 
+### _DebugLog
+
+With _DebugLog installed, `Core\Debug.lua` logs the number of upgrades when it changes, and whether
+ItemDB is used, in a tab of its own under `/dl`.
+
 ### Screenshots while testing in game
 
 `Core\Dev.lua` is one `--@debug@` block, so only a copy straight from the repository has it.
