@@ -37,6 +37,10 @@ disappearing.
 | `/seek`, `/slotseeker` | show or hide the list |
 | `/seek options` (or `config`) | the options in their own window; also in Settings > AddOns |
 
+## Options
+
+![The options of SlotSeeker: Tooltip line; Count my gold; Hard from (gold); Too expensive above (gold); Open the list](media/options.svg)
+
 ## How it works
 
 ### Which bag a bag replaces
