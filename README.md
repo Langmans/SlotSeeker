@@ -148,7 +148,7 @@ By hand: the folder and the repository, the `.toc`'s file name, `## Title` and
 ## Development
 
 Libraries come from the `.pkgmeta` externals: Ace3 (pinned commit, as in FishCatchVisualizer),
-LibDataGrid-1.0 and LibGoThere-1.0 (the commits Huntsworn pins). `tests\check.lua` fetches them
+LibDataGrid-1.0 (pinned commit) and LibGoThere-1.0 (release tag). `tests\check.lua` fetches them
 into `Libs\` and runs StyLua, WoW Lua LS (100% type coverage) and busted (100% line coverage);
 `tests\setup-lua.ps1` builds the tools on Windows. `tests\wow.lua` is the simulated client:
 LibDataGrid's schema and view run for real, its widgets and LibGoThere's routing are stand-ins

@@ -47,11 +47,10 @@ externals:
     url: https://github.com/Langmans/LibDataGrid-1.0.git
     commit: 86c05b3cc1dced18983a856f5b1c6db983d3fff7
   # Sends the player to a vendor or quest giver through their route or waypoint addon
-  # (github.com/Langmans/LibGoThere-1.0, MIT). While its MINOR is 1, every embedder pins the same
-  # commit (Huntsworn, ReagentRecipeVendorTooltips).
+  # (github.com/Langmans/LibGoThere-1.0, MIT); pinned to a release tag.
   Libs/LibGoThere-1.0:
     url: https://github.com/Langmans/LibGoThere-1.0.git
-    commit: 510d0318645d1a2ce01d159c761d3b5da9567d53
+    tag: 4
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:
