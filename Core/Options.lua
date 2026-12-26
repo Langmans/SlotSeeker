@@ -47,6 +47,11 @@ end
 ---@return table
 function Addon:OptionsTable()
     local profile = self.db.profile
+    local GoThere = LibStub("LibGoThere-1.0") --[[@as LibGoThere]]
+    local route = GoThere:Option(self.NAME, function(id)
+        profile.route = id
+    end)
+    route.order, route.width = 5, "double"
     local options = {
         type = "group",
         name = self.NAME,
@@ -90,10 +95,11 @@ function Addon:OptionsTable()
                 L.OPTION_TOO_EXPENSIVE_DESC,
                 4
             ),
+            route = route,
             open = {
                 type = "execute",
                 name = L.OPTION_OPEN,
-                order = 5,
+                order = 6,
                 func = function()
                     self:ShowWindow()
                 end,

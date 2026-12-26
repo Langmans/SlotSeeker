@@ -29,6 +29,16 @@ describe("the options", function()
         end
     end)
 
+    it("let the player choose which route addon shows the way", function()
+        local c = NewClient():login()
+        local GoThere = LibStub("LibGoThere-1.0")
+        local route = c.Addon:OptionsTable().args.route
+        assert.are.equal("auto", route.get())
+        route.set({}, "pinlink")
+        assert.are.equal("pinlink", c.Addon.db.profile.route)
+        assert.are.equal("pinlink", GoThere:Preferred(c.Addon.NAME))
+    end)
+
     it("open in their own window with the options or config command", function()
         local c = NewClient():login()
         c:slash("options")

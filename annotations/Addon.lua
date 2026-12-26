@@ -47,6 +47,7 @@
 ---@field countGold boolean a price above the player's gold makes a source too expensive
 ---@field expensiveGold number from this many gold a source is hard; 0 none
 ---@field tooExpensiveGold number above this many gold a source is too expensive; 0 the gold carried
+---@field route string the provider of LibGoThere the player chose, auto for the best
 ---@field window? AddonPlace the list window's place and size
 ---@field filter? LibDataGridGroup the list's filter tree
 ---@field sort? LibDataGridSortKey[] the list's sort

@@ -9,7 +9,7 @@
 - The four bag slots, the reagent slot, a hunter's quiver or ammo pouch and a warlock's soul bag,
   each compared with its own baseline.
 - Filter and sort the list (LibDataGrid); a row click routes to the nearest vendor or quest giver
-  (LibGoThere), Shift-click links the bag.
+  (LibGoThere), Shift-click links the bag. The options say through which route addon.
 - A tooltip line under every bag: how many slots it gains.
 - Auction house prices from Auctionator when it is installed.
 - "Too expensive": a vendor or auction house price above your gold sinks below what you can buy

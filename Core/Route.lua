@@ -10,6 +10,10 @@ local L = Addon.L
 local S, F = Addon.sources, Addon.factions
 local GoThere = LibStub("LibGoThere-1.0") --[[@as LibGoThere]]
 
+GoThere:Prefer(Addon.NAME, function()
+    return Addon.db.profile.route --[[@as string]]
+end)
+
 local NONE = {}
 
 ---The spots a row's source can be found at; empty for one that is nowhere in particular.

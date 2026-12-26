@@ -50,7 +50,7 @@ externals:
   # (github.com/Langmans/LibGoThere-1.0, MIT); pinned to a release tag.
   Libs/LibGoThere-1.0:
     url: https://github.com/Langmans/LibGoThere-1.0.git
-    tag: 4
+    tag: 5
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

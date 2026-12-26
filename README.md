@@ -39,7 +39,10 @@ disappearing.
 
 ## Options
 
-![The options of SlotSeeker: Tooltip line; Count my gold; Hard from (gold); Too expensive above (gold); Open the list](media/options.svg)
+![The options of SlotSeeker: Tooltip line; Count my gold; Hard from (gold); Too expensive above (gold); Route addon; Open the list](media/options.svg)
+
+"Route addon" is which addon a row's click goes through. The ones you do not have are greyed out; if
+you remove the one you chose, the best of the others takes over until it is back.
 
 ## How it works
 

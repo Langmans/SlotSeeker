@@ -81,6 +81,7 @@ local DEFAULTS = {
         -- tooExpensiveGold too expensive. 0: no expensive limit; the gold carried for the other.
         expensiveGold = 0,
         tooExpensiveGold = 0,
+        route = "auto", -- which addon shows the way: a provider's id of LibGoThere
         -- The list window: { point, relativePoint, x, y, width, height }, its filter tree and sort.
         window = nil,
         filter = nil,

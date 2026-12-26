@@ -229,6 +229,9 @@ function NewClient(opts)
     function GetLocale()
         return "enUS"
     end
+    function GetBuildInfo()
+        return "1.60.1", "1", "", 16001
+    end
     function GetTime()
         return client.time
     end
@@ -855,12 +858,16 @@ function NewClient(opts)
         client.printed[#client.printed + 1] = table.concat({ tostringall(...) }, " ")
     end
 
+    C_Map = {} -- no waypoint of the game's own
     C_AddOns = {
         GetAddOnMetadata = function(name, key)
             if name == addonName then return TOC_METADATA[key] end
         end,
         IsAddOnLoaded = function()
             return false, false
+        end,
+        DoesAddOnExist = function()
+            return false
         end,
     }
 
