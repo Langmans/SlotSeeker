@@ -81,6 +81,16 @@ describe("ItemDB", function()
         assert.are.same({ { MAPS.durotar, 0.5, 0.4, "Gélihast" } }, c.routes[1].points)
     end)
 
+    it("has no spot for a creature it only knows in a dungeon, but still its name", function()
+        local db = itemDB()
+        db.npcs[NPCS.gelihast].places = { { instance = "Blackfathom Deeps" } }
+        local c = shown({ itemDB = db })
+        dropOnly(c)
+        assert.are.equal("Gélihast (level 25)", gridRow(c, ITEMS.murloc).where)
+        c.grids[1]:OnRowClick(gridRow(c, ITEMS.murloc), "LeftButton")
+        assert.are.equal(0, #c.routes)
+    end)
+
     it("comes after QuestieDB, for names and spots", function()
         local questie = {
             quests = {},

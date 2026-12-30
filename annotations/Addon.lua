@@ -15,6 +15,7 @@
 ---@field db AddonDB
 ---@field DEFAULTS table the AceDB defaults (Core\Addon.lua)
 ---@field data AddonData the bags of the client the .toc loads (Data\)
+---@field adapters LibAskAroundList the other addons asked, in order (Core\Adapters.lua)
 ---@field kinds table<string, string> what a bag holds: kinds.quiver is "quiver"
 ---@field groups { bags: number, reagent: number, ammo: number, soul: number } the slots a bag competes for
 ---@field GROUP_ORDER string[] the groups' keys in the list's order
@@ -112,10 +113,21 @@
 ---@field side string an Addon.factions value
 ---@field pins table<number, number[]> spawn spots per uiMapID, flattened x1, y1, x2, y2 in map percent
 
----A creature as ItemDB has it (Core\ItemDB.lua).
+---A creature as ItemDB has it (Adapters\ItemDB.lua).
 ---@class AddonItemDBNpc
 ---@field name? string
 ---@field spots number[][] { uiMapID, x, y }, x and y from 0 to 1
+
+---An addon asked through LibAskAround (Core\Adapters.lua, Adapters\). Each question gets what Get
+---gave first; nil is "I do not know".
+---@class AddonAdapter: LibAskAroundAdapter
+---@field Watch? fun(source: any, addon: Addon) asks for a redraw when its answers may have changed
+---@field AuctionPrice? fun(source: any, itemID: number): number? copper
+---@field HolidayDrop? fun(source: any, itemID: number): number? the chance in percent of a drop that waits for a holiday
+---@field QuestName? fun(source: any, id: number): string?
+---@field QuestGiver? fun(source: any, id: number): number? an NPC ID
+---@field NpcName? fun(source: any, id: number): string?
+---@field NpcSpots? fun(source: any, id: number): number[][]? { uiMapID, x, y }, x and y from 0 to 1; nil for none
 
 ---A row of the upgrade list (Core\Upgrades.lua), kept per bag and refilled.
 ---@class AddonRow

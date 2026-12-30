@@ -51,6 +51,11 @@ externals:
   Libs/LibGoThere-1.0:
     url: https://github.com/Langmans/LibGoThere-1.0.git
     tag: 5
+  # Asks the other addons (QuestieDB, ItemDB, Auctionator) through adapters, the first answer
+  # counting (github.com/Langmans/LibAskAround-1.0, MIT); pinned to a release tag.
+  Libs/LibAskAround-1.0:
+    url: https://github.com/Langmans/LibAskAround-1.0.git
+    tag: 1
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

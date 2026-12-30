@@ -87,19 +87,28 @@ droppers at most) or a world drop, and the NPCs' spawn spots. Test and GM bags (
 left out. A comment over a bag says how it differs from Classic Era where Wowhead says so
 ("Bag slots 8 instead of 4"). `tests\data_spec.lua` checks that every reference in it resolves.
 
+### Other addons
+
+The addons SlotSeeker asks are each behind an adapter in `Adapters\`, asked through
+[LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) (`Core\Adapters.lua`): in the
+order of `Adapters\Adapters.xml` (QuestieDB, ItemDB, Auctionator), the first answer counting. The
+questions are `AuctionPrice`, `HolidayDrop`, `QuestName`, `QuestGiver`, `NpcName`, `NpcSpots` and
+`Watch` (`AddonAdapter` in `annotations\Addon.lua`). The addon's own data comes after them for
+names and givers, before them for spots. Every call goes through `pcall`; one that breaks is
+written to the log (`adapters`) once per question, and the others still answer.
+
 ### QuestieDB
 
-`Core\Questie.lua` reads QuestieDB, when installed, through its public API `LibQuestieDB`
-(contract 4, checked with `RequireContract`), at run time only: QuestieDB is GPL-3.0 and none of
-its data is copied into this MIT addon. It gives quest and NPC names in the client's language,
-a quest's first NPC starter where the data has no giver, and an NPC's spawns where the data has
-no pins. Its spawns are per AreaID; its ZoneDB support module's `areaIdToUiMapId` tables (Lua
-text, read once) give the uiMapID LibGoThere takes. Every read goes through `pcall`: a failing
-or incompatible QuestieDB leaves the addon's own data.
+`Adapters\Questie.lua` reads QuestieDB, when installed, through its public API `LibQuestieDB`
+(contract 4, checked once with `RequireContract`), at run time only: QuestieDB is GPL-3.0 and
+none of its data is copied into this MIT addon. It gives quest and NPC names in the client's
+language, a quest's first NPC starter where the data has no giver, and an NPC's spawns where the
+data has no pins. Its spawns are per AreaID; its ZoneDB support module's `areaIdToUiMapId` tables
+(Lua text, read once) give the uiMapID LibGoThere takes.
 
 ### ItemDB
 
-`Core\ItemDB.lua` reads LibItemDB-1.0 (addon "ItemDB", MIT, MINOR 51 or later, once `IsReady`),
+`Adapters\ItemDB.lua` reads LibItemDB-1.0 (addon "ItemDB", MIT, MINOR 51 or later, once `IsReady`),
 when installed, at run time:
 
 - `GetPrice(itemID)`: the auction price, before Auctionator's own API. Every price source is off
@@ -110,8 +119,10 @@ when installed, at run time:
   QuestieDB's spawns. Its places come from Classic's world, so NPCs only Forever has are not
   there.
 
-Its answers are kept per ID (its data does not change, and each read builds new tables); every
-read goes through `pcall`.
+Its answers are kept per ID (its data does not change, and each read builds new tables). It asks
+for a redraw on `LibItemDB_ScanComplete` and `LibItemDB_PriceSettingsChanged` (`Watch`).
+
+`Adapters\Auctionator.lua` asks Auctionator's `API.v1.GetAuctionPriceByItemID` after ItemDB.
 
 ### Saved data (`SlotSeekerDB`, AceDB)
 
@@ -151,7 +162,7 @@ By hand: the folder and the repository, the `.toc`'s file name, `## Title` and
 ## Development
 
 Libraries come from the `.pkgmeta` externals: Ace3 (pinned commit, as in FishCatchVisualizer),
-LibDataGrid-1.0 (pinned commit) and LibGoThere-1.0 (release tag). `tests\check.lua` fetches them
+LibDataGrid-1.0 (pinned commit), LibGoThere-1.0 and LibAskAround-1.0 (release tags). `tests\check.lua` fetches them
 into `Libs\` and runs StyLua, WoW Lua LS (100% type coverage) and busted (100% line coverage);
 `tests\setup-lua.ps1` builds the tools on Windows. `tests\wow.lua` is the simulated client:
 LibDataGrid's schema and view run for real, its widgets and LibGoThere's routing are stand-ins

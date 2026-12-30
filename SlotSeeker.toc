@@ -12,6 +12,7 @@
 embeds.xml
 Locales\Locales.xml
 Core\Core.xml
+Adapters\Adapters.xml
 Data\Forever\Bags.lua
 #@debug@
 InGame\Tests.lua

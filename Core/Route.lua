@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- A row's way there: the spots of the vendors that serve the player, the quest's giver, or the
--- creatures that drop the bag (Core\Questie.lua: the data's, else QuestieDB's), handed to
+-- creatures that drop the bag (Core\Names.lua: the data's, else an adapter's), handed to
 -- LibGoThere, which picks the nearest and the player's route or waypoint addon.
 
 ---@type Addon

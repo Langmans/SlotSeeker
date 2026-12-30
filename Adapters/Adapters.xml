@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The order they are asked in (Core\Adapters.lua): the first answer counts. -->
+    <Script file="Questie.lua"/>
+    <Script file="ItemDB.lua"/>
+    <Script file="Auctionator.lua"/>
+</Ui>

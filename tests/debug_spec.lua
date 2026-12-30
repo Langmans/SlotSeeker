@@ -33,6 +33,21 @@ describe("the debug log", function()
         assert.are.equal("SlotSeeker: WARN~itemdb~too old or not ready: ItemDB", lines[1])
     end)
 
+    it("has an addon that broke, once per question", function()
+        local c = NewClient({ questie = { quests = {}, npcs = {}, broken = true } }):login()
+        lines = {}
+        c:slash("")
+        c.Addon:Upgrades()
+        local questions = {}
+        for _, line in ipairs(lines) do
+            if line:find("WARN~adapters~", 1, true) and line:find("QuestieDB broke", 1, true) then
+                questions[#questions + 1] = line:match(": QuestieDB (%a+)$")
+            end
+        end
+        table.sort(questions)
+        assert.are.same({ "NpcName", "QuestName" }, questions)
+    end)
+
     it("keeps a | from colouring the line, a ~ from ending a flag, and a % as it is", function()
         local log = NewClient():login().Addon.Log
         lines = {}

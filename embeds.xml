@@ -10,4 +10,5 @@
     <Include file="Libs\AceConfig-3.0\AceConfig-3.0.xml"/>
     <Include file="Libs\LibDataGrid-1.0\lib.xml"/>
     <Include file="Libs\LibGoThere-1.0\lib.xml"/>
+    <Include file="Libs\LibAskAround-1.0\lib.xml"/>
 </Ui>

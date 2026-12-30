@@ -114,7 +114,7 @@ function Addon:OnEnable()
     -- closes (Auctionator's API says nothing when a scan ends).
     self:RegisterEvent("PLAYER_MONEY", "ScheduleRedraw")
     self:RegisterEvent("AUCTION_HOUSE_CLOSED", "ScheduleRedraw")
-    self:WatchItemDB()
+    self:WatchAdapters()
 end
 
 ---Bags or skills changed: the list is worked out again when it shows.

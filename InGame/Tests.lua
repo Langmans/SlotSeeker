@@ -44,7 +44,7 @@ function Tests:PlayerLevelIsANumber()
     IsTrue(type(UnitLevel("player")) == "number")
 end
 
--- With ItemDB installed: the readers Core\ItemDB.lua calls, and Hallow's End's Pumpkin Bag as a
+-- With ItemDB installed: the readers Adapters\ItemDB.lua calls, and Hallow's End's Pumpkin Bag as a
 -- drop with the "event" condition, as tests/itemdb_spec.lua has it.
 local PUMPKIN_BAG = 20400
 function Tests:ItemDBApi()
