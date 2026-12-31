@@ -175,4 +175,4 @@ client, so a test that fails in the game points at the client.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The libraries it brings keep [their own](https://github.com/Langmans/SlotSeeker/blob/main/Licenses/README.md).
